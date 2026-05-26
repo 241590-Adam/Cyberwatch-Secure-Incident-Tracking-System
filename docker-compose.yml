@@ -1,0 +1,53 @@
+﻿version: "3.9"
+
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: cyberwatch_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - cyberwatch_network
+
+  backend:
+    build: ./backend
+    env_file:
+      - .env
+    depends_on:
+      - db
+    ports:
+      - "8000:8000"
+    environment:
+      DB_NAME: cyberwatch_db
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_HOST: db
+      DB_PORT: 5432
+      SECRET_KEY: django-insecure-your-secret-key-12345-change-in-production
+      DEBUG: "True"
+      CORS_ALLOWED_ORIGINS: http://localhost:5173
+    volumes:
+      - ./backend:/app
+    networks:
+      - cyberwatch_network
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    ports:
+      - "5173:80"
+    networks:
+      - cyberwatch_network
+
+networks:
+  cyberwatch_network:
+    driver: bridge
+
+volumes:
+  postgres_data:
